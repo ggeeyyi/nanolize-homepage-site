@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Drafts of the Reddit posts about nanolize</title>
+<!-- A mock-up for reading the drafts as a post and as a feed card. It is not Reddit, uses none of Reddit's marks
+     and loads nothing from another host. dev/versions.py puts the three files of reddit/posts/ in place of the
+     empty list after /*@posts*/ below and writes the page to site/reddit/index.html, with reddit/media/ beside it.
+     The post text is kept as Markdown and drawn by the small renderer at the end, so "Copy" gives the source. -->
+<style>
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#050607; --panel:#0E1113; --raised:#181C1F; --ink:#EEF1F3; --body:#C9D3D9; --meta:#8BA2AD; --pill:#2A3236;
+  --line:rgba(255,255,255,.12); --link:#7FB0FF; --code:#1A1F23; --accent:#8BE234; --accent-ink:#0B1403; --skeleton:#1B2125;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --page:#EEF1F3; --panel:#FFFFFF; --raised:#F6F8F9; --ink:#0F1A1C; --body:#1C2B2F; --meta:#576F76; --pill:#E5EBEE;
+  --line:rgba(0,0,0,.12); --link:#0B56C5; --code:#F1F4F5; --accent:#3F6A00; --accent-ink:#FFFFFF; --skeleton:#E8ECEE;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 var(--sans)}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+/* ---------- the bar above the mock-up ---------- */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto;white-space:nowrap}
+.brand b{font-size:16px;letter-spacing:-.01em}
+.brand span{color:var(--meta);font-size:13px}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--pill)}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--meta);white-space:nowrap}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.note-top{max-width:1180px;margin:0 auto;padding:14px 20px 0;color:var(--meta);font-size:13px}
+
+/* ---------- the two columns ---------- */
+.stage{max-width:1180px;margin:0 auto;padding:18px 20px 64px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+@media (max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}}
+.mock{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px 24px;min-width:0;margin:0 auto;width:100%;max-width:780px}
+.stage[data-view="phone"] .mock{max-width:390px;padding:14px 14px 18px;border-radius:28px}
+
+/* ---------- the post ---------- */
+.who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--meta)}
+.avatar{flex:none;width:32px;height:32px;border-radius:50%;background:var(--pill);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--ink)}
+.who b{color:var(--ink);font-weight:600}
+.who .more{margin-left:auto;letter-spacing:2px;font-weight:700}
+.title{margin:10px 0 0;font-size:24px;line-height:28px;font-weight:600;letter-spacing:-.005em;color:var(--ink);overflow-wrap:anywhere}
+.flair{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:20px;background:var(--pill);font-size:12px;font-weight:600;line-height:18px;color:var(--ink)}
+.media{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;background:#000;display:grid;place-items:center}
+.media img{display:block;max-width:100%;max-height:600px;width:auto;height:auto}
+.media .nav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center}
+.media .nav[data-d="-1"]{left:10px}.media .nav[data-d="1"]{right:10px}
+.media .count{position:absolute;top:10px;right:10px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600}
+.dots{display:flex;justify-content:center;gap:5px;margin-top:8px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--pill)}
+.dots i.on{background:var(--ink)}
+.md{margin-top:12px;color:var(--body);font-size:14px;line-height:21px;overflow-wrap:anywhere}
+.md p{margin:0 0 12px}
+.md strong{color:var(--ink);font-weight:600}
+.md ul,.md ol{margin:0 0 12px;padding-left:24px}
+.md li{margin:4px 0}
+.md code{font:13px/1.4 var(--mono);background:var(--code);padding:1px 4px;border-radius:4px}
+.md pre{margin:0 0 12px;padding:8px 12px;border-radius:8px;background:var(--code);overflow-x:auto}
+.md pre code{padding:0;background:none;line-height:19px;white-space:pre}
+.md .tablewrap{margin:0 0 12px;overflow-x:auto}
+.md table{border-collapse:collapse;font-size:14px}
+.md th,.md td{border:1px solid var(--line);padding:5px 10px;text-align:left;white-space:nowrap}
+.md th{color:var(--ink);font-weight:600}
+.md > :last-child{margin-bottom:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:12px;font-weight:600;color:var(--ink)}
+.acts span{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;background:var(--pill)}
+.acts svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.stage[data-view="phone"] .title{font-size:19px;line-height:24px}
+.stage[data-view="phone"] .media{margin-left:-14px;margin-right:-14px;border-radius:0}
+.stage[data-view="phone"] .media img{max-height:520px}
+
+/* the feed: the title and the picture only, between two grey cards for the posts above and below */
+.stage[data-mode="feed"] .title{font-size:18px;line-height:22px}
+.stage[data-mode="feed"] .media img{max-height:540px}
+.stage[data-mode="feed"] .post .md,.stage[data-mode="feed"] .reply,.stage[data-mode="post"] .ghost{display:none}
+.stage[data-mode="feed"] .post{padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ghost{padding:14px 0}
+.ghost i{display:block;height:12px;border-radius:6px;background:var(--skeleton);margin-bottom:10px}
+.ghost i:nth-child(1){width:34%}.ghost i:nth-child(2){width:86%;height:16px}.ghost i:nth-child(3){width:58%;height:16px;margin-bottom:0}
+.ghost.tall i:nth-child(3){width:100%;height:120px;border-radius:14px}
+
+/* the first comment */
+.reply{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.reply h2{margin:0 0 12px;font-size:12px;font-weight:600;color:var(--meta);letter-spacing:.02em}
+.reply .avatar{width:28px;height:28px;font-size:12px}
+.reply .md{margin:8px 0 0 36px}
+.op{padding:0 5px;border-radius:4px;background:var(--pill);color:var(--link);font-weight:700;font-size:11px}
+
+/* ---------- how to post ---------- */
+.how{position:sticky;top:76px;display:grid;gap:14px;min-width:0}
+@media (max-width:980px){.how{position:static}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card h2{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.01em}
+.facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.facts dt{color:var(--meta)}.facts dd{margin:0;color:var(--ink);font-weight:600}
+.copy{display:grid;gap:8px}
+.copy button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--raised);font-size:13px;font-weight:600;text-align:left}
+.copy button:hover{border-color:var(--meta)}
+.copy button small{font-weight:400;color:var(--meta);white-space:nowrap}
+.copy button.done{border-color:var(--accent)}
+.copy button.done small{color:var(--accent)}
+.files{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.files a{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-size:12.5px;font-weight:600}
+.files a:hover{text-decoration:none;border-color:var(--meta)}
+.files img{flex:none;width:54px;height:40px;object-fit:cover;border-radius:6px;background:#000}
+.files small{display:block;font-weight:400;color:var(--meta)}
+.card .md{margin-top:0;font-size:13px;line-height:19px}
+.card .md ul{padding-left:18px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><b>nanolize</b><span>drafts of three Reddit posts</span></div>
+    <div class="seg" id="tabs" role="tablist" aria-label="Community"></div>
+    <div class="seg" id="mode" role="group" aria-label="What to show">
+      <button type="button" data-v="post" aria-pressed="true">Post</button><button type="button" data-v="feed" aria-pressed="false">Feed</button>
+    </div>
+    <div class="seg" id="view" role="group" aria-label="Screen">
+      <button type="button" data-v="desktop" aria-pressed="true">Desktop</button><button type="button" data-v="phone" aria-pressed="false">Phone</button>
+    </div>
+    <div class="seg" id="theme" role="group" aria-label="Colours">
+      <button type="button" data-v="dark" aria-pressed="true">Dark</button><button type="button" data-v="light" aria-pressed="false">Light</button>
+    </div>
+  </div>
+</header>
+<p class="note-top">A mock-up for reading the drafts before they go out. This page is not Reddit and nothing on it has been posted. The account name is a placeholder.</p>
+<main class="stage" id="stage" data-mode="post" data-view="desktop">
+  <section class="mock" aria-label="The post as a reader would see it">
+    <div class="ghost" aria-hidden="true"><i></i><i></i><i></i></div>
+    <article class="post" id="post"></article>
+    <div class="ghost tall" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="reply" id="reply"></div>
+  </section>
+  <aside class="how" id="how" aria-label="How to post it"></aside>
+</main>
+<script>
+const POSTS = ["---\nsub: r/ClaudeAI\nflair: Built with Claude\nkind: Image post with body text\nmedia: media/results-claude.png | Six repositories rewritten by Claude Code: tokens before and after, checks, cost and time\ntitle: Claude Code rewrote detectron2 from scratch. The session writing the code never saw a test. 222/222 checks still pass, on 36% fewer tokens.\n---\nI'm one of the contributors. nanolize is a free, Apache-2.0 Claude Code plugin from NVIDIA Research. It runs on your own Claude Code login, and parts of it were written with Claude Code.\n\nAgents write a lot of our code now, and repos bloat. Claude pays for that bloat in tokens every time it reads, edits or runs the code. nanolize has Claude rewrite the repo into a smaller one that behaves the same:\n\n    /nanolize:nanolize path/to/repo\n\nYou tick the features to keep on a local page and press Submit. Your checkout is never touched; the result lands on its own branch.\n\n**How it keeps Claude from gaming the tests**\n\n* Tests are frozen on the original before any rewriting. Only the verifier holds them, and the verifier is plain code, not a model.\n* The session that writes the code can read the original source but never gets a test. When a check fails, it is told what broke, not shown the test.\n* A separate session fills holes in the test suite and never sees the new code. A new test counts only if it fails when that feature is switched off in the original.\n* Checks run in a bubblewrap sandbox with no network by default. Each pytest run hides two sentinel tests that must be reported correctly, so a session can't just claim green.\n\n**Results** (image: Fable 5.2 at high effort, every feature kept). Smallest: python-dotenv, 10.9k to 5.7k tokens, 10/10 checks, $22, 30 minutes. Largest: detectron2, 576k to 369k tokens, 222/222 checks, $469, 3h20, with bit-identical outputs on three pretrained models.\n\n**Caveats**\n\n* It isn't cheap. It makes sense for code your agents keep working in, not for a one-off.\n* Passing checks means the tested behavior survived, not that the two codebases are proven equal. Every report lists its gaps; detectron2's says 42 original test functions dropped out of the frozen set.\n* \"Half\" is the target. With every feature kept, we measured 20% to 62% fewer tokens.\n* Claude Code runs need bubblewrap, so Linux. Python is best supported; C, C++, Rust, Go, JS and TS also work.\n\nRepo: https://github.com/NVlabs/nanolize\n\nAll 23 rewritten repos with their reports: https://github.com/nanolize\n\nHow do you stop Claude from \"fixing\" the test instead of the code? I'd like to compare notes.\n\n\u003c!-- first-comment -->\nInstall, for anyone who wants to try it (Python 3.11+, git, bubblewrap):\n\n    uv tool install --python 3.12 git+https://github.com/NVlabs/nanolize.git\n    claude plugin marketplace add https://github.com/NVlabs/nanolize.git\n    claude plugin install nanolize@nanolize\n\nThen start Claude Code next to a clean checkout and run `/nanolize:nanolize path/to/repo`. Add `scope=all unattended=on` to keep every feature and skip the prompts. `nanolize stop` shuts down anything left running.\n\nDocs: https://nvlabs.github.io/nanolize/doc\n\nTech report: https://arxiv.org/abs/2612.10354\n\n\u003c!-- notes -->\n* Angle: one thing this community argues about, Claude editing or guessing the tests, and how the harness prevents it. Results and costs come second.\n* The affiliation is stated in the first sentence. Keep it there.\n* The community's rule for showing a project, as last known: say it was built with or for Claude, what it does, how Claude helped, that it is free to try, and keep promotional wording low. The draft covers each point. The live rules and the flair list could not be read while drafting, so check the sidebar before posting.\n* \"Parts of it were written with Claude Code\" rests on the Claude co-author lines in the repository's commit history. Drop the clause if you would rather not say it.\n* Post the install commands as your own first comment, so the post stays short.\n", "---\nsub: r/codex\nflair: Showcase\nkind: Image post with body text\nmedia: media/results-codex.png | Two repositories rewritten by GPT-6.2 Astra: tokens before and after, checks, cost and time\ntitle: GPT-6.2 Astra rewrote nerfstudio from scratch and never saw the tests. 48% fewer tokens, 28/28 checks pass, PSNR within 0.05 dB. $69, 3h20.\n---\nContributor here. nanolize is a free, Apache-2.0 plugin from NVIDIA Research. You name a repo, and Codex rewrites it from scratch into a smaller one that passes the same checks. It uses your normal Codex login, no API key.\n\n    $nanolize path/to/repo\n\nTwo runs with GPT-6.2 Astra, every feature kept:\n\n* nerfstudio: 399k to 205k source tokens, 28/28 checks, $69, 3h20. Splatfacto trains to 26.97 dB held-out PSNR; the original gets 26.92.\n* llm-awq: 50.1% fewer source tokens, 35/35 checks, $67, 3h19. It writes bit-identical 4-bit checkpoints for six models.\n\n**How a multi-hour run stays honest**\n\n* Tests are frozen on the original first, and a plain-code verifier holds them. No model grades the work.\n* The author is a fresh `codex exec` in an empty workspace, with plugins and apps disabled and no AGENTS.md or skills from the workspace. It can read the original source for the features it is rewriting, never the tests.\n* Codex's sandbox modes limit writes, not reads. So every session also runs under a permission profile that blocks reads of the job state and of saved sessions, and the job first checks that the block holds.\n* A failed check goes back to the author as a summary, not as the test. Repairs are capped; if they run out, you get the best version with its failures listed.\n\n**Caveats**\n\n* Passing checks means the tested behavior survived, nothing more. Each nano repo ships a report with its gaps.\n* One hole we know of: other copies of the project elsewhere on your machine stay readable to Codex sessions. nanolize tells you before the run.\n* For `unattended=on`, allow the nanolize MCP tools first, or the run will sit at an approval prompt.\n\nWhy bother: fewer tokens every time an agent opens the repo afterwards. On detectron2, a code-understanding task cost 283k agent tokens on the nano repo against 445k on the original.\n\nRepo: https://github.com/NVlabs/nanolize\n\nBoth nano repos: https://github.com/nanolize/nerfstudio-nano and https://github.com/nanolize/llm-awq-nano\n\nFor those running long `codex exec` jobs: how do you keep the agent away from the tests it is graded on?\n\n\u003c!-- first-comment -->\nInstall (Python 3.11+ and git):\n\n    uv tool install --python 3.12 git+https://github.com/NVlabs/nanolize.git\n    codex plugin marketplace add https://github.com/NVlabs/nanolize.git\n    codex plugin add nanolize@nanolize\n\nThen start Codex next to a clean checkout and type `$nanolize path/to/repo`. A local page opens where you pick what to keep. Nothing is written to your branch; the result is on a branch of its own. `$nanolize stop` shuts down anything left running.\n\nDocs: https://nvlabs.github.io/nanolize/doc\n\nTech report: https://arxiv.org/abs/2612.10354\n\n\u003c!-- notes -->\n* Angle: what a multi-hour unattended Codex run needs so that its result can be trusted, with the Codex details this community knows (`codex exec`, sandbox modes, approval prompts).\n* The title says \"GPT-6.2 Astra\" and not \"Codex\" on purpose. The two reports name the model and do not say which command line ran it. If both runs went through Codex, say \"Codex\" in the title.\n* The 283k and 445k agent tokens are the homepage's current figures for detectron2. The film still shows an older 437k for the original.\n* The flair name is a guess. The live rules and the flair list could not be read while drafting, so check the sidebar before posting.\n* The text differs from the r/ClaudeAI post in more than the names. Do not paste one into the other: the same text in two communities reads as spam and may be filtered.\n* Post the install commands as your own first comment.\n", "---\nsub: r/coolgithubprojects\nflair: PYTHON\nkind: Gallery post with body text\nmedia: media/two-kinds.jpg | Two kinds of nanolize: cut the code fat, then keep only the selected features\nmedia: media/results-all.png | Eight of the 23 rewritten repositories: tokens after the rewrite and checks passing\nmedia: media/gauntlet.jpg | A tired Thanos deleting code by hand, with a gauntlet labelled nanolize on the desk\ntitle: nanolize: your coding agent rewrites a repo into a \"nano\" one. About half the tokens, same passing checks. (NVIDIA Research, Apache-2.0)\n---\n**GitHub:** https://github.com/NVlabs/nanolize\n\nWe just open-sourced nanolize at NVIDIA Research.\n\nAgents write more of our code every day, and repos bloat. Every agent that touches the repo later pays for that bloat in tokens. With nanolize, you name a repo and the coding agent you already use (Claude Code, Codex, Antigravity CLI, Pi, or anything that speaks MCP) rewrites it from scratch into a smaller repo that behaves the same.\n\nThere are two ways to shrink, as in the first picture:\n\n1. **Cut the fat.** Same features, much less code. This happens on every run.\n2. **Keep only what you need.** Tick the features you want on a capability map and leave the rest out.\n\nWhy you can trust the result: the tests are frozen on the original before the rewrite starts, the agent writing the code never sees them, and a plain-code verifier decides what passes.\n\nSo far: 23 repos in 7 languages, with 1,318 of 1,318 frozen checks passing. detectron2 lost 36% of its tokens and still gives bit-identical model outputs. With only the inference core kept, llama.cpp lost 95% and runs at 0.96x to 1.82x the speed of the original on CPU benchmarks. The second picture has more.\n\nBefore you try it: a run takes from 30 minutes to several hours of agent time, and passing checks means the tested behavior was kept, not that the two codebases are proven equal. Every nano repo ships a report of what was and wasn't verified.\n\n* 100-second film: https://youtu.be/xcmsp6PqqwI\n* Side-by-side demos: https://nvlabs.github.io/nanolize/\n* All 23 nano repos: https://github.com/nanolize\n\nPerfectly balanced, as all repos should be. Stars and harsh feedback are both welcome.\n\n\u003c!-- first-comment -->\nQuick start (Python 3.11+ and git; Claude Code also needs bubblewrap):\n\n    uv tool install --python 3.12 git+https://github.com/NVlabs/nanolize.git\n\n    # Claude Code\n    claude plugin marketplace add https://github.com/NVlabs/nanolize.git\n    claude plugin install nanolize@nanolize\n\n    # Codex\n    codex plugin marketplace add https://github.com/NVlabs/nanolize.git\n    codex plugin add nanolize@nanolize\n\nThen `/nanolize:nanolize path/to/repo` in Claude Code or `$nanolize path/to/repo` in Codex. Your checkout and branch are never touched.\n\n\u003c!-- notes -->\n* Angle: the announcement, in the team's own voice. This is the one community of the three where a plain showcase is what readers come for.\n* The repository link is the first line of the body, because the community asks that projects be on GitHub. If it accepts only link posts, post the GitHub address as the link and put this body in your first comment.\n* Flair is the project's main language, which GitHub reports as Python. The live rules could not be read while drafting, so check the sidebar before posting.\n* The last line of the body refers to the third picture. If you leave that picture out, cut the first sentence of that line.\n* The first and third pictures show characters and a footballer that others own the rights to. That is common for a meme, but it is the team's call for a post under NVIDIA's name; the second picture alone also works.\n* Link the film on YouTube; do not upload `video.mp4`. Its large subtitles are Chinese, and four of its figures differ from the README (nerfstudio, LongLive, llm-awq and DeepInfer).\n"];
+
+// ---------- Markdown, the part of it the drafts use ----------
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function inline(s) {
+  s = esc(s);
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return '\u0001' + (codes.length - 1) + '\u0001'; });
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/(^|[\s(])(https?:\/\/[^\s<]*[^\s<.,;:)!?])/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+  return s.replace(/\u0001(\d+)\u0001/g, (m, i) => '<code>' + codes[i] + '</code>');
+}
+function md(src) {
+  const lines = src.replace(/\r/g, '').split('\n'), out = [];
+  const item = /^(\*|-|\d+\.)\s+/;
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    if (/^ {4}/.test(l)) {                                  // a code block: lines indented by four spaces
+      const code = [];
+      while (i < lines.length && (/^ {4}/.test(lines[i]) || (!lines[i].trim() && /^ {4}/.test(lines[i + 1] || '')))) code.push(lines[i++].slice(4));
+      out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+    } else if (l.startsWith('|')) {                         // a table
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++].trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+      const body = rows.slice(2).map(r => '<tr>' + r.map(c => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('');
+      out.push('<div class="tablewrap"><table><thead><tr>' + rows[0].map(c => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>' + body + '</tbody></table></div>');
+    } else if (item.test(l)) {                              // a list
+      const tag = /^\d/.test(l) ? 'ol' : 'ul', items = [];
+      while (i < lines.length && item.test(lines[i])) items.push('<li>' + inline(lines[i++].replace(item, '')) + '</li>');
+      out.push('<' + tag + '>' + items.join('') + '</' + tag + '>');
+    } else {                                                // a paragraph
+      const p = [];
+      while (i < lines.length && lines[i].trim() && !/^ {4}/.test(lines[i]) && !lines[i].startsWith('|') && !item.test(lines[i])) p.push(lines[i++].trim());
+      out.push('<p>' + inline(p.join(' ')) + '</p>');
+    }
+  }
+  return out.join('');
+}
+
+// ---------- a draft: its head, the body, the first comment, the notes ----------
+function parse(raw) {
+  const m = raw.replace(/\r/g, '').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/), d = { media: [] };
+  for (const l of m[1].split('\n')) {
+    const at = l.indexOf(':'), key = l.slice(0, at).trim(), value = l.slice(at + 1).trim();
+    if (key === 'media') { const [src, alt] = value.split('|').map(s => s.trim()); d.media.push({ src, alt: alt || '' }); } else d[key] = value;
+  }
+  const [body, rest = ''] = m[2].split('\n<!-- first-comment -->\n');
+  const [comment, notes = ''] = rest.split('\n<!-- notes -->\n');
+  return Object.assign(d, { body: body.trim(), comment: comment.trim(), notes: notes.trim() });
+}
+const drafts = POSTS.map(parse);
+const $ = id => document.getElementById(id);
+const ICON = {
+  up: '<svg viewBox="0 0 16 16"><path d="M8 2.5 13.5 8H10.5v5.5h-5V8H2.5z"/></svg>',
+  down: '<svg viewBox="0 0 16 16"><path d="M8 13.5 2.5 8H5.5V2.5h5V8h3z"/></svg>',
+  talk: '<svg viewBox="0 0 16 16"><path d="M2.5 3.5h11v8h-6l-3 2.5v-2.5h-2z"/></svg>',
+  share: '<svg viewBox="0 0 16 16"><path d="M9 3l4.5 4.5L9 12V9.3C5.7 9.3 3.6 10.4 2.5 13 2.5 8.7 5 6 9 5.7z"/></svg>',
+};
+let current = 0, slide = 0;
+
+function draw() {
+  const d = drafts[current], name = d.sub.replace('r/', '');
+  const many = d.media.length > 1, shot = d.media[slide];
+  $('post').innerHTML =
+    `<div class="who"><span class="avatar" aria-hidden="true">${esc(name[0].toUpperCase())}</span><span><b>${esc(d.sub)}</b> · just now<br>u/your_account</span><span class="more" aria-hidden="true">···</span></div>`
+    + `<h1 class="title">${esc(d.title)}</h1>`
+    + (d.flair ? `<span class="flair">${esc(d.flair)}</span>` : '')
+    + (shot ? `<div class="media"><img src="${esc(shot.src)}" alt="${esc(shot.alt)}">`
+        + (many ? `<span class="count">${slide + 1}/${d.media.length}</span><button class="nav" type="button" data-d="-1" aria-label="Previous picture">‹</button><button class="nav" type="button" data-d="1" aria-label="Next picture">›</button>` : '')
+        + '</div>' + (many ? '<div class="dots" aria-hidden="true">' + d.media.map((x, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('') + '</div>' : '') : '')
+    + `<div class="md">${md(d.body)}</div>`
+    + `<div class="acts" aria-hidden="true"><span>${ICON.up} 1 ${ICON.down}</span><span>${ICON.talk} 1</span><span>${ICON.share} Share</span></div>`;
+  $('reply').innerHTML = d.comment
+    ? `<h2>Your own first comment</h2><div class="who"><span class="avatar" aria-hidden="true">u</span><span><b>your_account</b> <span class="op">OP</span> · just now</span></div><div class="md">${md(d.comment)}</div>` : '';
+  $('how').innerHTML =
+    `<div class="card"><h2>How to post it</h2><dl class="facts"><dt>Community</dt><dd>${esc(d.sub)}</dd><dt>Kind</dt><dd>${esc(d.kind)}</dd><dt>Flair</dt><dd>${esc(d.flair || 'none')}</dd><dt>Title</dt><dd>${d.title.length} of 300 characters</dd></dl></div>`
+    + `<div class="card"><h2>Copy</h2><div class="copy"><button type="button" data-copy="title">Title <small>copy</small></button><button type="button" data-copy="body">Body, as Markdown <small>copy</small></button>`
+    + (d.comment ? '<button type="button" data-copy="comment">First comment, as Markdown <small>copy</small></button>' : '') + '</div></div>'
+    + `<div class="card"><h2>${many ? 'Pictures, in this order' : 'Picture'}</h2><ul class="files">` + d.media.map((x, i) => `<li><a href="${esc(x.src)}" download><img src="${esc(x.src)}" alt=""><span>${many ? (i + 1) + '. ' : ''}${esc(x.src.split('/').pop())}<small>${esc(x.alt)}</small></span></a></li>`).join('') + '</ul></div>'
+    + (d.notes ? `<div class="card"><h2>Notes</h2><div class="md">${md(d.notes)}</div></div>` : '');
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', String(+b.dataset.i === current));
+}
+
+$('tabs').innerHTML = drafts.map((d, i) => `<button type="button" role="tab" data-i="${i}">${esc(d.sub)}</button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; current = +b.dataset.i; slide = 0; history.replaceState(null, '', '#' + drafts[current].sub.slice(2).toLowerCase()); draw(); });
+$('post').addEventListener('click', e => { const b = e.target.closest('.nav'); if (!b) return; const n = drafts[current].media.length; slide = (slide + +b.dataset.d + n) % n; draw(); });
+function pick(id, apply) {
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $(id).children) x.setAttribute('aria-pressed', String(x === b)); apply(b.dataset.v); });
+}
+pick('mode', v => { $('stage').dataset.mode = v; });
+pick('view', v => { $('stage').dataset.view = v; });
+pick('theme', v => { document.documentElement.dataset.theme = v; });
+$('how').addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const text = drafts[current][b.dataset.copy], label = b.querySelector('small');
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  b.classList.add('done'); label.textContent = 'copied'; setTimeout(() => { b.classList.remove('done'); label.textContent = 'copy'; }, 1400);
+});
+if (drafts.length) {
+  const want = location.hash.slice(1).toLowerCase(), at = drafts.findIndex(d => d.sub.slice(2).toLowerCase() === want);
+  if (at >= 0) current = at;
+  draw();
+} else $('post').textContent = 'No drafts in this page: build it with python3 dev/versions.py and open site/reddit/index.html.';
+// ?mode=feed&view=phone&theme=light opens the page in that state
+for (const id of ['mode', 'view', 'theme']) {
+  const value = new URLSearchParams(location.search).get(id), b = value && [...$(id).children].find(x => x.dataset.v === value);
+  if (b) b.click();
+}
+</script>
+</body>
+</html>
